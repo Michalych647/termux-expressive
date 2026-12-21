@@ -1,56 +1,95 @@
-# Termux-Expressive
+<p align="center">
+  <img src="docs/images/icon.png" alt="Termux-Expressive icon" width="160">
+</p>
 
-Неофициальная сборка Termux с интерфейсом в стиле Material 3 Expressive. Версия приложения: 0.119.0-beta.3. Пакет и каталог данных остаются теми же, что у обычного Termux (`com.termux`), поэтому все пакеты и плагины Termux работают как раньше.
+<h1 align="center">Termux-Expressive</h1>
 
-Это форк проекта [japNslow/termux-app-material-3](https://github.com/japNslow/termux-app-material-3), который сам является форком [termux/termux-app](https://github.com/termux/termux-app). Основа оформления взята у japNslow, дальше проект развивается отдельно. К команде Termux он отношения не имеет.
+<p align="center">
+  Termux with a Material 3 Expressive interface.
+</p>
 
-## Что изменено
+<p align="center">
+  <em>Welcome to Termux-Expressive. Linux in your pocket.</em>
+</p>
 
-- Интерфейс на Material 3, цвета берутся из обоев (Android 12 и новее).
-- Мастер первой настройки вместо стандартного окна установки: цвета терминала, шрифт, оболочка.
-- Цветовые схемы терминала: Material You, Classic, Catppuccin Mocha, Dracula, Nord.
-- Встроенный шрифт JetBrains Mono и выбор размера.
-- Двухстрочное приглашение командной строки и новое приветствие.
-- Переработанное боковое меню, панель дополнительных клавиш в цветах терминала.
-- Поиск по настройкам и отдельный экран оформления терминала.
-- Меню сессии, список фоновых процессов, закрытие сессии из меню.
-- Резервное копирование и восстановление данных Termux.
-- Новая иконка приложения.
-- Русский перевод нового интерфейса.
+<p align="center">
+  <a href="https://github.com/Michalych647/termux-expressive/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Michalych647/termux-expressive?include_prereleases&style=flat-square"></a>
+  <a href="https://github.com/Michalych647/termux-expressive/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/Michalych647/termux-expressive?style=flat-square"></a>
+  <a href="https://github.com/Michalych647/termux-expressive/forks"><img alt="Forks" src="https://img.shields.io/github/forks/Michalych647/termux-expressive?style=flat-square"></a>
+  <a href="https://github.com/Michalych647/termux-expressive/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/Michalych647/termux-expressive/total?style=flat-square"></a>
+  <a href="https://github.com/Michalych647/termux-expressive/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/Michalych647/termux-expressive?style=flat-square"></a>
+  <a href="https://github.com/Michalych647/termux-expressive/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/Michalych647/termux-expressive?style=flat-square"></a>
+  <a href="COPYING"><img alt="License" src="https://img.shields.io/github/license/Michalych647/termux-expressive?style=flat-square"></a>
+  <img alt="Android 7+" src="https://img.shields.io/badge/Android-7%2B-3DDC84?style=flat-square&logo=android&logoColor=white">
+</p>
 
-## Установка
+## About
 
-Готовые APK лежат на странице [Releases](https://github.com/Michalych647/termux-expressive/releases/latest).
+Termux-Expressive is an unofficial build of [Termux](https://github.com/termux/termux-app) with a redesigned Material 3 interface. It keeps the package name and data directory of regular Termux (`com.termux`), so your packages, plugins and files work the way they always did. The app version is 0.119.0-beta.3.
 
-| Файл | Для чего |
+This project is a fork of [japNslow/termux-app-material-3](https://github.com/japNslow/termux-app-material-3), which is itself a fork of [termux/termux-app](https://github.com/termux/termux-app). The look and feel started there and this repository continues on its own. It is not affiliated with the Termux team.
+
+## Screenshots
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/images/terminal.jpg" width="240" alt="Terminal"><br>Terminal</td>
+    <td align="center"><img src="docs/images/drawer.jpg" width="240" alt="Session drawer"><br>Sessions and background processes</td>
+    <td align="center"><img src="docs/images/settings.jpg" width="240" alt="Settings"><br>Settings</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/mirrors.jpg" width="240" alt="Repository mirrors"><br>Repository mirrors</td>
+    <td align="center"><img src="docs/images/backup.jpg" width="240" alt="Backup and restore"><br>Backup and restore</td>
+    <td></td>
+  </tr>
+</table>
+
+## Features
+
+- Material 3 interface with colors taken from your wallpaper on Android 12 and newer.
+- First run setup wizard for terminal colors, font and shell, instead of the plain installer dialog.
+- Terminal color schemes: Material You, Classic, Catppuccin Mocha, Dracula and Nord.
+- Built-in JetBrains Mono font with a choice of size.
+- Two-line prompt and a short welcome message, both configurable on the terminal appearance screen.
+- Redesigned drawer with sessions, a list of background processes you can stop, and an extra keys row in the terminal colors.
+- Search across settings and a language setting.
+- Repository mirror picker with search.
+- Backup and restore of the home and usr directories.
+- New app icon and a Russian translation of the new interface.
+
+## Installation
+
+Download an APK from the [latest release](https://github.com/Michalych647/termux-expressive/releases/latest).
+
+| File | Use it for |
 | --- | --- |
-| `arm64-v8a` | почти все современные телефоны |
-| `armeabi-v7a` | старые 32-битные устройства |
-| `universal` | подходит всем, но весит больше |
+| `arm64-v8a` | most modern phones |
+| `armeabi-v7a` | older 32-bit devices |
+| `universal` | any device, but a bigger download |
 
-Нужен Android 7 или новее. Если не уверены в архитектуре, берите `universal`.
+Android 7 or newer is required. If you are not sure about your architecture, take the `universal` build.
 
-APK подписаны публичным тестовым ключом, тем же, которым подписаны сборки Termux на GitHub. Поэтому приложение ставится поверх Termux с GitHub и сохраняет данные. Termux из F-Droid или Google Play подписан другими ключами: его нужно удалить вместе с плагинами, а перед этим сделать резервную копию. Тестовый ключ открыт всем, так что скачивайте сборки только из этого репозитория.
+The APKs are signed with the public test key that the official Termux GitHub builds use. Because of that, they install over Termux from GitHub and keep your data. Termux from F-Droid or Google Play is signed with different keys: uninstall it together with its plugins first, and make a backup before you do. The test key is public, so download builds only from this repository.
 
-## Сборка
+## Building
 
-Нужны JDK и Android SDK (compileSdk 36).
+You need a JDK and the Android SDK (compileSdk 36).
 
 ```
 export TERMUX_PACKAGE_VARIANT=apt-android-7
 bash gradlew assembleDebug
 ```
 
-Готовые APK появятся в `app/build/outputs/apk/`.
+The APK files appear in `app/build/outputs/apk/`.
 
-## Связь
+## Support
 
-Вопросы и ошибки: [Issues](https://github.com/Michalych647/termux-expressive/issues). Автор: [Michalych647](https://github.com/Michalych647).
+Found a bug or have an idea? Open an [issue](https://github.com/Michalych647/termux-expressive/issues). The author is [Michalych647](https://github.com/Michalych647).
 
-## Лицензия
+## License
 
-Приложение распространяется по лицензии GPLv3 only, как и оригинальный Termux. Полный текст лежит в файле `COPYING`, исключения для отдельных библиотек перечислены в `LICENSE.md` и `termux-shared/LICENSE.md`.
+The app is released under GPLv3 only, like upstream Termux. The full text is in [`COPYING`](COPYING). Exceptions for individual libraries are listed in [`LICENSE.md`](LICENSE.md) and [`termux-shared/LICENSE.md`](termux-shared/LICENSE.md).
 
-## Благодарности
+## Credits
 
-Команде [Termux](https://github.com/termux) за приложение и [japNslow](https://github.com/japNslow) за форк, на котором основан этот проект.
+Thanks to the [Termux](https://github.com/termux) team for the app and to [japNslow](https://github.com/japNslow) for the fork this project is built on.
