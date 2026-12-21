@@ -1,0 +1,48 @@
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <ListPreference
+        app:key="appearance_color_scheme"
+        app:icon="@drawable/ic_palette"
+        app:title="@string/appearance_color_scheme_title"
+        app:dialogTitle="@string/appearance_color_scheme_title"
+        app:useSimpleSummaryProvider="true"
+        app:persistent="false"/>
+
+    <ListPreference
+        app:key="appearance_font"
+        app:icon="@drawable/ic_pref_text_size"
+        app:title="@string/appearance_font_title"
+        app:dialogTitle="@string/appearance_font_title"
+        app:useSimpleSummaryProvider="true"
+        app:persistent="false"/>
+
+    <com.termux.app.ui.M3SliderPreference
+        app:key="appearance_font_size"
+        app:icon="@drawable/ic_pref_text_size"
+        app:title="@string/appearance_font_size_title"
+        app:persistent="false"/>
+
+    <ListPreference
+        app:key="appearance_app_theme"
+        app:icon="@drawable/ic_palette"
+        app:title="@string/app_theme_title"
+        app:dialogTitle="@string/app_theme_title"
+        app:useSimpleSummaryProvider="true"
+        app:persistent="false"/>
+
+    <SwitchPreferenceCompat
+        app:key="appearance_prompt"
+        app:icon="@drawable/ic_pref_terminal"
+        app:title="@string/appearance_prompt_title"
+        app:summary="@string/appearance_prompt_summary"
+        app:persistent="false"/>
+
+    <SwitchPreferenceCompat
+        app:key="appearance_greeting"
+        app:icon="@drawable/ic_pref_favorite"
+        app:title="@string/appearance_greeting_title"
+        app:summary="@string/appearance_greeting_summary"
+        app:persistent="false"/>
+
+</PreferenceScreen>

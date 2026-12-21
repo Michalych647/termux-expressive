@@ -1,0 +1,17 @@
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <Preference
+        app:key="backup_create"
+        app:icon="@drawable/ic_backup"
+        app:title="@string/backup_action_backup_title"
+        app:summary="@string/backup_action_backup_summary"
+        app:persistent="false"/>
+
+    <Preference
+        app:key="backup_restore"
+        app:icon="@drawable/ic_restore"
+        app:title="@string/backup_action_restore_title"
+        app:summary="@string/backup_action_restore_summary"
+        app:persistent="false"/>
+
+</PreferenceScreen>

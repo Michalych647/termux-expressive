@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/session_menu_pin" android:icon="@drawable/ic_pin" android:title="@string/session_menu_pin" />
+    <item android:id="@+id/session_menu_rename" android:icon="@drawable/ic_edit" android:title="@string/session_menu_rename" />
+    <item android:id="@+id/session_menu_close" android:icon="@drawable/ic_close" android:title="@string/session_menu_close" />
+</menu>

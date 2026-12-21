@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background_markdown_code_inline">#1F000000</color>
+    <color name="background_markdown_code_block">#0F000000</color>
+
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <color name="red_400">#FF0000</color>
+    <color name="red_800">#C4001D</color>
+
+    <color name="grey_200">#EEEEEE</color>
+    <color name="grey_400">#BDBDBD</color>
+    <color name="grey_500">#9E9E9E</color>
+    <color name="grey_800">#424242</color>
+    <color name="grey_900">#212121</color>
+
+    <color name="red_error">#DC143C</color>
+    <color name="red_error_link">#FC143C</color>
+
+    <color name="blue_link_light">#0969DA</color>
+    <color name="blue_link_dark">#58A6FF</color>
+
+    <!-- Material 3 fallback palette (seed #006C4C) used when dynamic color is unavailable. -->
+    <color name="m3_seed_primary_light">#006C4C</color>
+    <color name="m3_seed_primary_container_light">#89F8C7</color>
+    <color name="m3_seed_on_primary_container_light">#002114</color>
+    <color name="m3_seed_primary_dark">#6CDBAC</color>
+    <color name="m3_seed_on_primary_dark">#003826</color>
+    <color name="m3_seed_primary_container_dark">#005138</color>
+    <color name="m3_seed_on_primary_container_dark">#89F8C7</color>
+</resources>
