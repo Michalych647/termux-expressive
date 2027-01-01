@@ -23,14 +23,6 @@
         app:title="@string/appearance_font_size_title"
         app:persistent="false"/>
 
-    <ListPreference
-        app:key="appearance_app_theme"
-        app:icon="@drawable/ic_palette"
-        app:title="@string/app_theme_title"
-        app:dialogTitle="@string/app_theme_title"
-        app:useSimpleSummaryProvider="true"
-        app:persistent="false"/>
-
     <SwitchPreferenceCompat
         app:key="appearance_prompt"
         app:icon="@drawable/ic_pref_terminal"

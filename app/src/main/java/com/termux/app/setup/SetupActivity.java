@@ -507,7 +507,8 @@ public class SetupActivity extends AppCompatActivity {
         if (mChoices.greeting) {
             append(text, "\u2580\u2588\u2580 \u2588\u2580\u2580 \u2588\u2580\u2588 \u2588\u2580\u2584\u2580\u2588 \u2588 \u2588 \u2580\u2584\u2580\n", scheme.ansi[4], false);
             append(text, " \u2588  \u2588\u2588\u2584 \u2588\u2580\u2584 \u2588 \u2580 \u2588 \u2588\u2584\u2588 \u2588 \u2588\n", scheme.ansi[5], false);
-            append(text, getString(R.string.motd_subtitle) + "\n\n", dim, false);
+            append(text, "\n" + getString(R.string.motd_subtitle) + "\n", scheme.foreground, false);
+            append(text, getString(R.string.motd_tagline) + "\n\n", dim, false);
             append(text, "pkg install python  ", scheme.ansi[6], false);
             append(text, getString(R.string.motd_install) + "\n", dim, false);
         } else {

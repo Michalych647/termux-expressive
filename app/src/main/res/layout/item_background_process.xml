@@ -5,6 +5,7 @@
     android:layout_height="wrap_content"
     android:minHeight="56dp"
     android:gravity="center_vertical"
+    android:descendantFocusability="blocksDescendants"
     android:orientation="horizontal"
     android:paddingStart="16dp"
     android:paddingEnd="4dp">
@@ -39,6 +40,7 @@
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:background="?attr/selectableItemBackgroundBorderless"
+        android:focusable="false"
         android:contentDescription="@string/drawer_stop_process"
         android:padding="12dp"
         android:scaleType="fitCenter"

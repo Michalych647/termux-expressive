@@ -65,7 +65,8 @@
     <string name="setup_apply_failed">Не удалось сохранить оформление: %1$s</string>
 
     <!-- Greeting (~/.termux/motd.sh) -->
-    <string name="motd_subtitle">Welcome to Termux-Expressive. Linux у тебя в кармане</string>
+    <string name="motd_subtitle">Welcome to Termux-Expressive</string>
+    <string name="motd_tagline">Настоящий Linux прямо в телефоне</string>
     <string name="motd_install">установить пакет</string>
     <string name="motd_upgrade">обновить всё</string>
     <string name="motd_storage">доступ к файлам телефона</string>

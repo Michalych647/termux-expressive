@@ -207,7 +207,24 @@ public final class BackupJob {
         }
         final Result result = new Result(cancelled ? RESULT_CANCELLED : success ? RESULT_DONE : RESULT_FAILED,
             restore, path, exit, lastLine);
-        HANDLER.post(() -> finish(result));
+        HANDLER.post(() -> {
+            finish(result);
+            if (restore && success) closeApp(appContext);
+        });
+    }
+
+    private static void closeApp(Context context) {
+        android.widget.Toast.makeText(context, com.termux.R.string.backup_done_restore, android.widget.Toast.LENGTH_LONG).show();
+        HANDLER.postDelayed(() -> {
+            try {
+                context.startService(new android.content.Intent(context, com.termux.app.TermuxService.class)
+                    .setAction(com.termux.shared.termux.TermuxConstants.TERMUX_APP.TERMUX_SERVICE.ACTION_STOP_SERVICE));
+            } catch (RuntimeException ignored) {
+            }
+            android.app.ActivityManager manager = (android.app.ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+            for (android.app.ActivityManager.AppTask task : manager.getAppTasks()) task.finishAndRemoveTask();
+            HANDLER.postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 800);
+        }, 2000);
     }
 
     private static void publish(int percent, String line) {

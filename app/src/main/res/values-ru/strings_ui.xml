@@ -53,8 +53,4 @@
     <string name="session_menu_pin">Закрепить</string>
     <string name="session_menu_unpin">Открепить</string>
     <string name="appearance_font_size_title">Размер шрифта терминала</string>
-    <string name="app_theme_title">Тема приложения</string>
-    <string name="app_theme_system">Как в системе</string>
-    <string name="app_theme_light">Светлая</string>
-    <string name="app_theme_dark">Тёмная</string>
 </resources>

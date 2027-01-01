@@ -129,6 +129,9 @@ public class TermuxSessionsListViewController extends ArrayAdapter<TermuxSession
             } else if (item.getItemId() == R.id.session_menu_rename) {
                 mActivity.getTermuxTerminalSessionClient().renameSession(terminalSession);
                 return true;
+            } else if (item.getItemId() == R.id.session_menu_export) {
+                SessionExporter.show(mActivity, terminalSession);
+                return true;
             } else if (item.getItemId() == R.id.session_menu_close) {
                 mActivity.getTermuxTerminalSessionClient().closeSession(terminalSession);
                 return true;

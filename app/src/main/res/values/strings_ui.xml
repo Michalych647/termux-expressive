@@ -53,8 +53,4 @@
     <string name="session_menu_pin">Pin</string>
     <string name="session_menu_unpin">Unpin</string>
     <string name="appearance_font_size_title">Terminal font size</string>
-    <string name="app_theme_title">App theme</string>
-    <string name="app_theme_system">System default</string>
-    <string name="app_theme_light">Light</string>
-    <string name="app_theme_dark">Dark</string>
 </resources>

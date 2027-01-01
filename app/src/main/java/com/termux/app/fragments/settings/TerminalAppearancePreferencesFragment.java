@@ -12,7 +12,6 @@ import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.termux.R;
-import com.termux.app.setup.AppTheme;
 import com.termux.app.ui.M3SliderPreference;
 import com.termux.app.setup.TerminalAppearance;
 import com.termux.shared.termux.settings.preferences.TermuxAppSharedPreferences;
@@ -84,23 +83,6 @@ public class TerminalAppearancePreferencesFragment extends com.termux.app.fragme
             fontSize.setOnPreferenceChangeListener((preference, value) -> {
                 TermuxAppSharedPreferences target = TermuxAppSharedPreferences.build(context);
                 if (target != null) target.setFontSize(Math.round(((Integer) value) * density));
-                return true;
-            });
-        }
-
-        ListPreference theme = findPreference("appearance_app_theme");
-        if (theme != null) {
-            theme.setEntries(new CharSequence[]{
-                context.getString(R.string.app_theme_system),
-                context.getString(R.string.app_theme_light),
-                context.getString(R.string.app_theme_dark)});
-            theme.setEntryValues(new CharSequence[]{AppTheme.SYSTEM, AppTheme.LIGHT, AppTheme.DARK});
-            theme.setValue(AppTheme.get(context));
-            theme.setOnPreferenceChangeListener((preference, value) -> {
-                AppTheme.set(context.getApplicationContext(), (String) value);
-                FragmentActivity host = getActivity();
-                if (host instanceof androidx.appcompat.app.AppCompatActivity)
-                    AppTheme.applyToActivity((androidx.appcompat.app.AppCompatActivity) host);
                 return true;
             });
         }

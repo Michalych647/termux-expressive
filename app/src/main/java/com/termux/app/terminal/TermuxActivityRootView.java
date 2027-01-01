@@ -68,6 +68,7 @@ public class TermuxActivityRootView extends LinearLayout implements ViewTreeObse
     public Integer lastMarginBottom;
     public long lastMarginBottomTime;
     public long lastMarginBottomExtraTime;
+    public int toolbarHeight;
 
     /** Log root view events. */
     private boolean ROOT_VIEW_LOGGING_ENABLED = false;
@@ -103,6 +104,8 @@ public class TermuxActivityRootView extends LinearLayout implements ViewTreeObse
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        fitToolbar(heightMeasureSpec);
+
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
 
         if (marginBottom != null) {
@@ -113,6 +116,29 @@ public class TermuxActivityRootView extends LinearLayout implements ViewTreeObse
             setLayoutParams(params);
             marginBottom = null;
             requestLayout();
+        }
+    }
+
+    private void fitToolbar(int heightMeasureSpec) {
+        if (mActivity == null) return;
+        View toolbar = mActivity.getTerminalToolbarViewPager();
+        View bottomSpaceView = mActivity.getTermuxActivityBottomSpaceView();
+        if (toolbar == null || bottomSpaceView == null) return;
+
+        View content = (View) toolbar.getParent();
+        ViewGroup.MarginLayoutParams margins = (ViewGroup.MarginLayoutParams) content.getLayoutParams();
+        int available = MeasureSpec.getSize(heightMeasureSpec) - getPaddingTop() - getPaddingBottom()
+            - margins.topMargin - margins.bottomMargin - bottomSpaceView.getLayoutParams().height;
+        boolean textInput = mActivity.isTerminalToolbarTextInputViewSelected();
+        int minTerminalHeight = textInput ? 0 : Math.round(64 * getResources().getDisplayMetrics().density);
+        int height = Math.max(0, Math.min(toolbarHeight, available - minTerminalHeight));
+        if (!textInput && height < toolbarHeight / 2) height = 0;
+
+        ViewGroup.LayoutParams params = toolbar.getLayoutParams();
+        if (params.height != height) {
+            params.height = height;
+            toolbar.forceLayout();
+            content.forceLayout();
         }
     }
 

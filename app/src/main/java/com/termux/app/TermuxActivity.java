@@ -268,6 +268,8 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
 
         setBackgroundProcessesView();
 
+        setDrawerTabsView();
+
         setToggleKeyboardView();
 
         registerForContextMenu(mTerminalView);
@@ -565,8 +567,10 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         ViewGroup.LayoutParams layoutParams = terminalToolbarViewPager.getLayoutParams();
         int rows = mTermuxTerminalExtraKeys.getExtraKeysInfo() == null ? 0 : mTermuxTerminalExtraKeys.getExtraKeysInfo().getMatrix().length;
         if (rows > 0 && mExtraKeysView != null && mExtraKeysView.getRowCount() > 0) rows = Math.min(rows, mExtraKeysView.getRowCount());
+        boolean landscape = getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
         layoutParams.height = Math.round(mTerminalToolbarDefaultHeight * rows *
-            mProperties.getTerminalToolbarHeightScaleFactor());
+            mProperties.getTerminalToolbarHeightScaleFactor() * (landscape ? 0.8f : 1f));
+        if (mTermuxActivityRootView != null) mTermuxActivityRootView.toolbarHeight = layoutParams.height;
         terminalToolbarViewPager.setLayoutParams(layoutParams);
     }
 
@@ -628,7 +632,26 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
             mBackgroundProcessesHandler.postDelayed(this::refreshBackgroundProcesses, 300);
         });
         listView.setAdapter(mBackgroundProcessesAdapter);
+        ((EditText) findViewById(R.id.background_processes_search)).addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                ((android.widget.TextView) emptyView).setText(s.toString().trim().isEmpty()
+                    ? R.string.drawer_background_processes_empty : R.string.processes_not_found);
+                mBackgroundProcessesAdapter.setQuery(s.toString());
+            }
+        });
+        findViewById(R.id.background_processes_kill_all).setOnClickListener(v -> confirmKillAllProcesses());
         listView.setEmptyView(emptyView);
+        listView.setOnItemClickListener((parent, view, position, id) -> {
+            com.termux.app.ui.BackgroundProcesses.Item item = mBackgroundProcessesAdapter.getItem(position);
+            if (item != null) showProcessDialog(item);
+        });
 
         getDrawer().addDrawerListener(new DrawerLayout.SimpleDrawerListener() {
             private boolean mKeyboardHidden;
@@ -651,11 +674,75 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
 
             @Override
             public void onDrawerClosed(View drawerView) {
+                if (drawerView.hasFocus()) mTerminalView.requestFocus();
                 mKeyboardHidden = false;
                 mBackgroundProcessesPolling = false;
                 mBackgroundProcessesHandler.removeCallbacks(mBackgroundProcessesRunnable);
             }
         });
+    }
+
+    private void showProcessDialog(com.termux.app.ui.BackgroundProcesses.Item item) {
+        String details = getString(R.string.process_details, item.name, item.pid);
+        int padding = Math.round(24 * getResources().getDisplayMetrics().density);
+        android.widget.TextView text = new android.widget.TextView(this);
+        text.setText(details);
+        text.setTextIsSelectable(true);
+        text.setTypeface(android.graphics.Typeface.MONOSPACE);
+        text.setPadding(padding, padding / 2, padding, 0);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.addView(text);
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setView(scroll)
+            .setPositiveButton(R.string.action_copy, (dialog, which) -> {
+                android.content.ClipboardManager clipboard = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("process", details));
+                showToast(getString(R.string.msg_copied), false);
+            })
+            .setNegativeButton(R.string.process_close, null)
+            .show();
+    }
+
+    private void confirmKillAllProcesses() {
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setMessage(R.string.processes_kill_all_confirm)
+            .setPositiveButton(R.string.answer_yes, (dialog, which) -> {
+                final TermuxService service = mTermuxService;
+                new Thread(() -> {
+                    for (com.termux.app.ui.BackgroundProcesses.Item item : com.termux.app.ui.BackgroundProcesses.list(service))
+                        com.termux.app.ui.BackgroundProcesses.kill(item.pid);
+                    mBackgroundProcessesHandler.postDelayed(this::refreshBackgroundProcesses, 300);
+                }).start();
+            })
+            .setNegativeButton(R.string.answer_no, null)
+            .show();
+    }
+
+    private void setDrawerTabsView() {
+        final int[] tabs = {R.id.drawer_tab_sessions, R.id.drawer_tab_processes, R.id.drawer_tab_files, R.id.drawer_tab_packages};
+        final View[] pages = {findViewById(R.id.drawer_page_sessions), findViewById(R.id.drawer_page_processes),
+            findViewById(R.id.drawer_page_files), findViewById(R.id.drawer_page_packages)};
+        final com.termux.app.files.FilesPanel files = new com.termux.app.files.FilesPanel(this, pages[2]);
+        final com.termux.app.packages.PackagesPanel packages = new com.termux.app.packages.PackagesPanel(this, pages[3]);
+        final com.google.android.material.button.MaterialButton[] buttons = new com.google.android.material.button.MaterialButton[tabs.length];
+        for (int i = 0; i < tabs.length; i++) {
+            final int index = i;
+            buttons[i] = findViewById(tabs[i]);
+            int selected = com.google.android.material.color.MaterialColors.getColor(buttons[i], com.google.android.material.R.attr.colorSecondaryContainer);
+            buttons[i].setBackgroundTintList(new android.content.res.ColorStateList(
+                new int[][]{{android.R.attr.state_checked}, {}}, new int[]{selected, android.graphics.Color.TRANSPARENT}));
+            buttons[i].setCheckable(true);
+            buttons[i].setOnClickListener(v -> {
+                for (int j = 0; j < tabs.length; j++) {
+                    buttons[j].setChecked(j == index);
+                    pages[j].setVisibility(j == index ? View.VISIBLE : View.GONE);
+                }
+                com.termux.shared.view.KeyboardUtils.hideSoftKeyboard(this, v);
+                if (index == 2) files.refresh();
+                if (index == 3) packages.refresh();
+            });
+        }
+        buttons[0].setChecked(true);
     }
 
     private void refreshBackgroundProcesses() {
@@ -717,6 +804,19 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         }
     }
 
+    @Override
+    public void onConfigurationChanged(@NonNull android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        final ViewPager terminalToolbarViewPager = getTerminalToolbarViewPager();
+        if (terminalToolbarViewPager == null) return;
+        terminalToolbarViewPager.post(() -> {
+            if (mExtraKeysView != null && mTermuxTerminalExtraKeys != null)
+                mExtraKeysView.reload(mTermuxTerminalExtraKeys.getExtraKeysInfo(), mTerminalToolbarDefaultHeight);
+            setTerminalToolbarHeight();
+            terminalToolbarViewPager.requestLayout();
+        });
+    }
+
     /** Show a toast and dismiss the last one if still visible. */
     public void showToast(String text, boolean longDuration) {
         if (text == null || text.isEmpty()) return;
@@ -729,7 +829,15 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
 
 
     @Override
-    public void onCreateContextMenu(ContextMenu menu, View v, ContextMenuInfo menuInfo) {
+    public void onCreateContextMenu(ContextMenu contextMenu, View v, ContextMenuInfo menuInfo) {
+        if (getCurrentSession() == null) return;
+        Menu actions = new androidx.appcompat.widget.PopupMenu(this, v).getMenu();
+        addTerminalActions(actions);
+        com.termux.app.ui.ActionsSheet.show(this, null, actions, this::onContextItemSelected,
+            () -> mTerminalView.onContextMenuClosed(null));
+    }
+
+    private void addTerminalActions(Menu menu) {
         TerminalSession currentSession = getCurrentSession();
         if (currentSession == null) return;
 
@@ -750,6 +858,24 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         menu.add(Menu.NONE, CONTEXT_MENU_HELP_ID, Menu.NONE, R.string.action_open_help);
         menu.add(Menu.NONE, CONTEXT_MENU_SETTINGS_ID, Menu.NONE, R.string.action_open_settings);
         menu.add(Menu.NONE, CONTEXT_MENU_REPORT_ID, Menu.NONE, R.string.action_report_issue);
+
+        setMenuIcon(menu, CONTEXT_MENU_SELECT_URL_ID, R.drawable.ic_link);
+        setMenuIcon(menu, CONTEXT_MENU_SHARE_TRANSCRIPT_ID, R.drawable.ic_share);
+        setMenuIcon(menu, CONTEXT_MENU_SHARE_SELECTED_TEXT, R.drawable.ic_share);
+        setMenuIcon(menu, CONTEXT_MENU_AUTOFILL_USERNAME, R.drawable.ic_person);
+        setMenuIcon(menu, CONTEXT_MENU_AUTOFILL_PASSWORD, R.drawable.ic_key);
+        setMenuIcon(menu, CONTEXT_MENU_RESET_TERMINAL_ID, R.drawable.ic_restore);
+        setMenuIcon(menu, CONTEXT_MENU_KILL_PROCESS_ID, R.drawable.ic_close);
+        setMenuIcon(menu, CONTEXT_MENU_STYLING_ID, R.drawable.ic_palette);
+        setMenuIcon(menu, CONTEXT_MENU_TOGGLE_KEEP_SCREEN_ON, R.drawable.ic_screen);
+        setMenuIcon(menu, CONTEXT_MENU_HELP_ID, R.drawable.ic_info);
+        setMenuIcon(menu, CONTEXT_MENU_SETTINGS_ID, R.drawable.ic_settings);
+        setMenuIcon(menu, CONTEXT_MENU_REPORT_ID, R.drawable.ic_pref_bug);
+    }
+
+    private void setMenuIcon(Menu menu, int id, int icon) {
+        MenuItem item = menu.findItem(id);
+        if (item != null) item.setIcon(androidx.appcompat.content.res.AppCompatResources.getDrawable(this, icon));
     }
 
     /** Hook system menu to show context menu instead. */

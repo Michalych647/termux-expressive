@@ -110,11 +110,11 @@ public final class BackgroundProcesses {
 
     private static String readCmdline(File file) {
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
-            char[] buffer = new char[512];
-            int read = reader.read(buffer);
-            if (read <= 0) return "";
-            String text = new String(buffer, 0, read).replace('\0', ' ').trim();
-            return text;
+            StringBuilder text = new StringBuilder();
+            char[] buffer = new char[4096];
+            int read;
+            while (text.length() < 65536 && (read = reader.read(buffer)) > 0) text.append(buffer, 0, read);
+            return text.toString().replace('\0', ' ').trim();
         } catch (IOException e) {
             return "";
         }
@@ -127,6 +127,8 @@ public final class BackgroundProcesses {
         }
 
         private final Killer mKiller;
+        private final List<Item> mAll = new ArrayList<>();
+        private String mQuery = "";
 
         public Adapter(@NonNull Context context, Killer killer) {
             super(context, R.layout.item_background_process, new ArrayList<>());
@@ -134,6 +136,22 @@ public final class BackgroundProcesses {
         }
 
         public void setItems(List<Item> items) {
+            mAll.clear();
+            mAll.addAll(items);
+            applyQuery();
+        }
+
+        public void setQuery(String query) {
+            mQuery = query.trim().toLowerCase(java.util.Locale.ROOT);
+            applyQuery();
+        }
+
+        private void applyQuery() {
+            List<Item> items = new ArrayList<>();
+            for (Item item : mAll) {
+                if (item.name.toLowerCase(java.util.Locale.ROOT).contains(mQuery) || String.valueOf(item.pid).contains(mQuery))
+                    items.add(item);
+            }
             if (items.size() == getCount()) {
                 boolean same = true;
                 for (int i = 0; i < items.size(); i++) {

@@ -411,7 +411,8 @@ public final class TerminalAppearance {
             "printf '\\n'\n" +
             "printf \"  ${b}\u2580\u2588\u2580 \u2588\u2580\u2580 \u2588\u2580\u2588 \u2588\u2580\u2584\u2580\u2588 \u2588 \u2588 \u2580\u2584\u2580${r}\\n\"\n" +
             "printf \"  ${m} \u2588  \u2588\u2588\u2584 \u2588\u2580\u2584 \u2588 \u2580 \u2588 \u2588\u2584\u2588 \u2588 \u2588${r}\\n\"\n" +
-            "printf \"  ${d}%s${r}\\n\\n\" " + shellQuote(context.getString(R.string.motd_subtitle)) + "\n" +
+            "printf \"\\n  %s\\n\" " + shellQuote(context.getString(R.string.motd_subtitle)) + "\n" +
+            "printf \"  ${d}%s${r}\\n\\n\" " + shellQuote(context.getString(R.string.motd_tagline)) + "\n" +
             motdCommand("pkg install python", context.getString(R.string.motd_install)) +
             motdCommand("pkg upgrade", context.getString(R.string.motd_upgrade)) +
             motdCommand("termux-setup-storage", context.getString(R.string.motd_storage)) +

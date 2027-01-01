@@ -197,6 +197,8 @@ public class TermuxOpenReceiver extends BroadcastReceiver {
             return 0;
         }
 
+        public static final java.util.Set<String> SHARED_BY_USER = java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<>());
+
         @Override
         public ParcelFileDescriptor openFile(@NonNull Uri uri, @NonNull String mode) throws FileNotFoundException {
             File file = new File(uri.getPath());
@@ -211,7 +213,8 @@ public class TermuxOpenReceiver extends BroadcastReceiver {
                 }
 
                 // If TermuxConstants.PROP_ALLOW_EXTERNAL_APPS property to not set to "true", then throw exception
-                String errmsg = TermuxPluginUtils.checkIfAllowExternalAppsPolicyIsViolated(getContext(), LOG_TAG);
+                String errmsg = "r".equals(mode) && SHARED_BY_USER.contains(path) ? null
+                    : TermuxPluginUtils.checkIfAllowExternalAppsPolicyIsViolated(getContext(), LOG_TAG);
                 if (errmsg != null) {
                     throw new IllegalArgumentException(errmsg);
                 }

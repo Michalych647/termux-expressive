@@ -195,7 +195,7 @@ public class FileReceiverActivity extends AppCompatActivity {
                 File outFile = saveStreamWithName(in, text);
                 if (outFile == null) return;
 
-                final String script = "if [ ! -x \"$PREFIX/bin/nano\" ]; then pkg install -y nano || exit 1; fi; nano \"$1\"";
+                final String script = "if [ -x \"$PREFIX/bin/nano\" ]; then nano \"$1\"; elif [ -x \"$PREFIX/bin/vim\" ]; then vim \"$1\"; else pkg install -y nano && nano \"$1\"; fi";
                 Intent executeIntent = new Intent(TERMUX_SERVICE.ACTION_SERVICE_EXECUTE,
                     UriUtils.getFileUri(TermuxConstants.TERMUX_PREFIX_DIR_PATH + "/bin/bash"));
                 executeIntent.setClass(FileReceiverActivity.this, TermuxService.class);

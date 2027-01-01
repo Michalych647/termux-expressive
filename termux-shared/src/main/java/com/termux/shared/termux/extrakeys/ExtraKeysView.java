@@ -375,6 +375,40 @@ public final class ExtraKeysView extends GridLayout {
 
 
 
+    @Override
+    protected void onMeasure(int widthSpec, int heightSpec) {
+        int width = MeasureSpec.getSize(widthSpec);
+        int height = MeasureSpec.getSize(heightSpec);
+        int rows = Math.max(1, getRowCount());
+        int columns = Math.max(1, getColumnCount());
+        int cellWidth = (width - getPaddingLeft() - getPaddingRight()) / columns;
+        int cellHeight = (height - getPaddingTop() - getPaddingBottom()) / rows;
+        for (int i = 0; i < getChildCount(); i++) {
+            View child = getChildAt(i);
+            MarginLayoutParams params = (MarginLayoutParams) child.getLayoutParams();
+            child.measure(
+                MeasureSpec.makeMeasureSpec(Math.max(0, cellWidth - params.leftMargin - params.rightMargin), MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(Math.max(0, cellHeight - params.topMargin - params.bottomMargin), MeasureSpec.EXACTLY));
+        }
+        setMeasuredDimension(width, height);
+    }
+
+    @Override
+    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        int rows = Math.max(1, getRowCount());
+        int columns = Math.max(1, getColumnCount());
+        int cellWidth = (right - left - getPaddingLeft() - getPaddingRight()) / columns;
+        int cellHeight = (bottom - top - getPaddingTop() - getPaddingBottom()) / rows;
+        for (int i = 0; i < getChildCount(); i++) {
+            View child = getChildAt(i);
+            int[] cell = (int[]) child.getTag();
+            MarginLayoutParams params = (MarginLayoutParams) child.getLayoutParams();
+            int childLeft = getPaddingLeft() + cell[1] * cellWidth + params.leftMargin;
+            int childTop = getPaddingTop() + cell[0] * cellHeight + params.topMargin;
+            child.layout(childLeft, childTop, childLeft + child.getMeasuredWidth(), childTop + child.getMeasuredHeight());
+        }
+    }
+
     /**
      * Reload this instance of {@link ExtraKeysView} with the info passed in {@code extraKeysInfo}.
      *
@@ -491,6 +525,7 @@ public final class ExtraKeysView extends GridLayout {
                 param.rowSpec = GridLayout.spec(row, GridLayout.FILL, 1.f);
                 button.setLayoutParams(param);
 
+                button.setTag(new int[]{row, col});
                 addView(button);
             }
         }

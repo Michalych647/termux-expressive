@@ -305,6 +305,59 @@ public final class TerminalView extends View {
         return true;
     }
 
+    private boolean removeSelection() {
+        if (!isSelectingText() || mEmulator == null || mTermSession == null) return false;
+        boolean alternate = mEmulator.isAlternateBufferActive();
+        int[] selection = new int[4];
+        mTextSelectionCursorController.getSelectors(selection);
+        com.termux.terminal.TerminalBuffer screen = mEmulator.getScreen();
+        int columns = mEmulator.mColumns;
+        int cursorRow = mEmulator.getCursorRow();
+        int first = cursorRow;
+        while (!alternate && first > -screen.getActiveTranscriptRows() && screen.isExternalRowWrapped(first - 1)) first--;
+        int last = cursorRow;
+        while (!alternate && last < mEmulator.mRows - 1 && screen.isExternalRowWrapped(last)) last++;
+        if (selection[0] < first || selection[1] > last) return false;
+
+        int cells = (last - first + 1) * columns;
+        int[] owner = new int[cells];
+        StringBuilder text = new StringBuilder();
+        int count = 0;
+        for (int cell = 0; cell < cells; cell++) {
+            com.termux.terminal.TerminalRow row = screen.getRowAt(first + cell / columns);
+            int column = cell % columns;
+            int index = row.findStartOfColumn(column);
+            if (column == 0 || index != row.findStartOfColumn(column - 1)) {
+                char c = index < row.mText.length ? row.mText[index] : ' ';
+                text.append(c == 0 || Character.isSurrogate(c) ? 'x' : c);
+                count++;
+            }
+            owner[cell] = count - 1;
+        }
+
+        int cursorCell = (cursorRow - first) * columns + mEmulator.getCursorCol();
+        int cursor = owner[Math.min(cursorCell, cells - 1)];
+        int length = text.length();
+        while (length > cursor && text.charAt(length - 1) == ' ') length--;
+        java.util.regex.Matcher prompt = java.util.regex.Pattern.compile("^.*?[$#%>\u276f\u279c] ").matcher(text.substring(0, cursor));
+        int inputStart = 0;
+        if (!alternate) {
+            if (!prompt.find()) return false;
+            inputStart = prompt.end();
+        }
+
+        int from = owner[(selection[0] - first) * columns + selection[2]];
+        int to = Math.min(owner[Math.min((selection[1] - first) * columns + selection[3], cells - 1)] + 1, length);
+        if (from < inputStart || to <= from) return false;
+
+        stopTextSelectionMode();
+        int move = to - cursor;
+        for (int i = 0; i < Math.abs(move); i++)
+            handleKeyCode(move > 0 ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT, 0);
+        for (int i = from; i < to; i++) handleKeyCode(KeyEvent.KEYCODE_DEL, 0);
+        return true;
+    }
+
     @Override
     public InputConnection onCreateInputConnection(EditorInfo outAttrs) {
         // Ensure that inputType is only set if TerminalView is selected view with the keyboard and
@@ -338,7 +391,7 @@ public final class TerminalView extends View {
 
         // Note that IME_ACTION_NONE cannot be used as that makes it impossible to input newlines using the on-screen
         // keyboard on Android TV (see https://github.com/termux/termux-app/issues/221).
-        outAttrs.imeOptions = EditorInfo.IME_FLAG_NO_FULLSCREEN;
+        outAttrs.imeOptions = EditorInfo.IME_FLAG_NO_FULLSCREEN | EditorInfo.IME_FLAG_NO_EXTRACT_UI;
 
         return new BaseInputConnection(this, true) {
 
@@ -379,6 +432,7 @@ public final class TerminalView extends View {
             }
 
             void sendTextToTerminal(CharSequence text) {
+                if (text.length() > 0) removeSelection();
                 stopTextSelectionMode();
                 final int textLengthInChars = text.length();
                 for (int i = 0; i < textLengthInChars; i++) {
@@ -493,10 +547,9 @@ public final class TerminalView extends View {
             setTopRow(0);
         }
 
+        com.termux.terminal.BashHighlighter.apply(mEmulator);
         mEmulator.clearScrollCounter();
 
-        if (mTermSession != null && mTermSession.isUserTyping())
-            com.termux.terminal.BashHighlighter.apply(mEmulator);
 
         invalidate();
         if (mAccessibilityEnabled) setContentDescription(getText());
@@ -775,6 +828,8 @@ public final class TerminalView extends View {
             mClient.logInfo(LOG_TAG, "onKeyDown(keyCode=" + keyCode + ", isSystem()=" + event.isSystem() + ", event=" + event + ")");
         if (mEmulator == null) return true;
         if (isSelectingText()) {
+            if ((keyCode == KeyEvent.KEYCODE_DEL || keyCode == KeyEvent.KEYCODE_FORWARD_DEL) && removeSelection()) return true;
+            if (event.getUnicodeChar() >= 32 && !event.isCtrlPressed() && !event.isAltPressed()) removeSelection();
             stopTextSelectionMode();
         }
 
@@ -992,7 +1047,7 @@ public final class TerminalView extends View {
 
         // Set to 80 and 24 if you want to enable vttest.
         int newColumns = Math.max(4, (int) (viewWidth / mRenderer.mFontWidth));
-        int newRows = Math.max(4, (viewHeight - mRenderer.mFontLineSpacingAndAscent) / mRenderer.mFontLineSpacing);
+        int newRows = Math.max(2, (viewHeight - mRenderer.mFontLineSpacingAndAscent) / mRenderer.mFontLineSpacing);
 
         if (mEmulator == null || (newColumns != mEmulator.mColumns || newRows != mEmulator.mRows)) {
             mTermSession.updateSize(newColumns, newRows, (int) mRenderer.getFontWidth(), mRenderer.getFontLineSpacing());

@@ -21,7 +21,6 @@ import androidx.fragment.app.FragmentManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.appbar.CollapsingToolbarLayout;
 import com.google.android.material.appbar.MaterialToolbar;
 
 import java.util.ArrayList;
@@ -69,7 +68,6 @@ public class SettingsActivity extends AppCompatActivity implements PreferenceFra
         String searchText;
     }
 
-    private CollapsingToolbarLayout mCollapsing;
     private EditText mSearchInput;
     private RecyclerView mResults;
     private View mSettingsContainer;
@@ -95,11 +93,7 @@ public class SettingsActivity extends AppCompatActivity implements PreferenceFra
         toolbar.setNavigationOnClickListener(v -> onBackPressed());
 
         mRootTitle = getString(R.string.settings_title);
-        mCollapsing = findViewById(R.id.settings_collapsing);
-        mCollapsing.setTitle(mRootTitle);
-        final int titleColor = com.google.android.material.color.MaterialColors.getColor(mCollapsing, com.google.android.material.R.attr.colorOnSurface);
-        mCollapsing.setExpandedTitleColor(titleColor);
-        mCollapsing.setCollapsedTitleTextColor(titleColor);
+        getSupportActionBar().setTitle(mRootTitle);
         mSettingsContainer = findViewById(R.id.settings);
         mEmptyView = findViewById(R.id.settings_search_empty);
 
@@ -113,7 +107,7 @@ public class SettingsActivity extends AppCompatActivity implements PreferenceFra
         getSupportFragmentManager().addOnBackStackChangedListener(() -> {
             FragmentManager fm = getSupportFragmentManager();
             int count = fm.getBackStackEntryCount();
-            mCollapsing.setTitle(count == 0 ? mRootTitle : fm.getBackStackEntryAt(count - 1).getName());
+            getSupportActionBar().setTitle(count == 0 ? mRootTitle : fm.getBackStackEntryAt(count - 1).getName());
         });
 
         mResults = findViewById(R.id.settings_search_results);
